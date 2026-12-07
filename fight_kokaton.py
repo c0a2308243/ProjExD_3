@@ -187,12 +187,23 @@ def main():
         screen.blit(bg_img, [0, 0])
 
         # ビームと爆弾の衝突判定
+        #爆弾が存在しているか確認する
         if bomb is not None:
+            # ビームが存在しているか確認する
             if beam is not None:
+                # ビームと爆弾の衝突を判定する
                 if beam.rct.colliderect(bomb.rct):
                     # ビームと爆弾を消滅させる
+                    # 衝突したビームを消滅させる
                     beam = None
+                    # 衝突した爆弾を消滅させる
                     bomb = None
+                    #こうかとんを喜んでいる画像に切り替える
+                    bird.change_img(6, screen)
+                    #ゲーム画面を更新する
+                    pg.display.update()
+                    #喜ぶエフェクトを0.5秒間表示する
+                    time.sleep(0.5)
 
         # こうかとんと爆弾の衝突判定
         if bomb is not None:
