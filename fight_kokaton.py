@@ -149,50 +149,86 @@ class Bomb:
 
 
 def main():
+    # ゲームウィンドウのタイトルを設定する
     pg.display.set_caption("たたかえ！こうかとん")
-    screen = pg.display.set_mode((WIDTH, HEIGHT))    
+
+    # ゲーム画面を作成する
+    screen = pg.display.set_mode((WIDTH, HEIGHT))
+
+    # 背景画像を読み込む
     bg_img = pg.image.load("fig/pg_bg.jpg")
+
+    # こうかとんを生成する
     bird = Bird((300, 200))
+
+    # 赤い爆弾を生成する
     bomb = Bomb((255, 0, 0), 10)
-    beam = None  # ゲーム初期化時にはビームは存在しない
+
+    # ビームの初期状態を設定する
+    beam = None
+
+    # ゲームの進行速度を管理する
     clock = pg.time.Clock()
     tmr = 0
+
+    # ゲームのメインループ
     while True:
+        # イベントを取得する
         for event in pg.event.get():
+            # ウィンドウを閉じたら終了する
             if event.type == pg.QUIT:
                 return
-                        # スペースキーが押されたか判定する
-            if event.type == pg.KEYDOWN and event.key == pg.K_SPACE:
-                # Beamクラスのインスタンスを生成する
-                # こうかとんの右側からビームを発射する
-                beam = Beam(bird)            
-        screen.blit(bg_img, [0, 0])
-        
-        if bird.rct.colliderect(bomb.rct):
-            # ゲームオーバー時に，こうかとん画像を切り替え，1秒間表示させる
-            bird.change_img(8, screen)
-            pg.display.update()
-            time.sleep(1)
-            return
 
-               # キーボードの押下状態を取得する
+            # スペースキーでビームを発射する
+            if event.type == pg.KEYDOWN and event.key == pg.K_SPACE:
+                beam = Beam(bird)
+
+        # 背景画像を描画する
+        screen.blit(bg_img, [0, 0])
+
+        # ビームと爆弾の衝突判定
+        if bomb is not None:
+            if beam is not None:
+                if beam.rct.colliderect(bomb.rct):
+                    # ビームと爆弾を消滅させる
+                    beam = None
+                    bomb = None
+
+        # こうかとんと爆弾の衝突判定
+        if bomb is not None:
+            if bird.rct.colliderect(bomb.rct):
+                # ゲームオーバー画像に切り替える
+                bird.change_img(8, screen)
+
+                # 画面を更新する
+                pg.display.update()
+
+                # 1秒間待機して終了する
+                time.sleep(1)
+                return
+
+        # キーボードの押下状態を取得する
         key_lst = pg.key.get_pressed()
 
         # こうかとんの位置を更新する
         bird.update(key_lst, screen)
 
-        # ビームが存在する場合のみ処理する
+        # ビームが存在する場合は位置を更新する
         if beam is not None:
-            # ビームの位置を更新して画面に描画する
             beam.update(screen)
 
-        # 爆弾の位置を更新する
-        bomb.update(screen)
+        # 爆弾が存在する場合は位置を更新する
+        if bomb is not None:
+            bomb.update(screen)
+
+        # ゲーム画面を更新する
         pg.display.update()
+
+        # 経過フレーム数を増やす
         tmr += 1
+
+        # 1秒間に50フレームで動作させる
         clock.tick(50)
-
-
 if __name__ == "__main__":
     pg.init()
     main()
