@@ -252,6 +252,45 @@ class Explosion:
             # 爆発画像をゲーム画面に描画する
             screen.blit(self.img, self.rct)
 
+class GameClear:
+    """
+    すべての爆弾を撃ち落としたときの
+    ゲームクリア画面に関するクラス
+    """
+    def __init__(self):
+        # ゲームクリア文字のフォントとサイズを設定する
+        self.fonto = pg.font.Font(None, 80)
+
+        # 最終スコア用のフォントを設定する
+        self.score_font = pg.font.Font(None, 50)
+
+        # ゲームクリア文字を緑色で生成する
+        self.img = self.fonto.render(
+            "Game Clear!!", True, (0, 255, 0)
+        )
+
+        # 文字のRectを取得する
+        self.rct = self.img.get_rect()
+
+        # ゲームクリア文字を画面中央に配置する
+        self.rct.center = (WIDTH//2, HEIGHT//2)
+
+    def update(self, screen: pg.Surface, score: int):
+        # ゲームクリア文字を画面に描画する
+        screen.blit(self.img, self.rct)
+
+        # 最終スコアの文字を生成する
+        txt = self.score_font.render(
+            f"Final Score: {score}", True, (255, 255, 255)
+        )
+
+        # 最終スコアの表示位置を設定する
+        rct = txt.get_rect()
+        rct.center = (WIDTH//2, HEIGHT//2+70)
+
+        # 最終スコアを画面に描画する
+        screen.blit(txt, rct)
+
 
 def main():
     # ゲームウィンドウのタイトルを設定する
@@ -282,6 +321,10 @@ def main():
     # Scoreクラスのインスタンスを生成する
     # ゲーム開始時のスコアは0点とする
     score = Score()
+
+    # GameClearクラスのインスタンスを生成する
+    # ゲームクリア時の文字や最終スコアの表示に使用する
+    game_clear = GameClear()
 
     # ゲームの進行速度を管理する
     clock = pg.time.Clock()
@@ -417,6 +460,22 @@ def main():
         # 現在のスコアを更新する
         # 画面左下にスコアを描画する
         score.update(screen)
+
+        # すべての爆弾が消滅したか確認する
+        # 爆弾のリストが空になったらゲームクリアとする
+        if len(bombs) == 0:
+
+            # ゲームクリア画面と最終スコアを表示する
+            game_clear.update(screen, score.score)
+
+            # ゲーム画面を更新する
+            pg.display.update()
+
+            # ゲームクリア画面を3秒間表示する
+            time.sleep(3)
+
+            # ゲームを終了する
+            return
 
         # ゲーム画面を更新する
         pg.display.update()
