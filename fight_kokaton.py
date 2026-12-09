@@ -205,17 +205,28 @@ def main():
                     #喜ぶエフェクトを0.5秒間表示する
                     time.sleep(0.5)
 
-        # こうかとんと爆弾の衝突判定
+                # こうかとんと爆弾の衝突判定
         if bomb is not None:
             if bird.rct.colliderect(bomb.rct):
                 # ゲームオーバー画像に切り替える
                 bird.change_img(8, screen)
 
-                # 画面を更新する
+                # 文字のフォントとサイズを設定する
+                fonto = pg.font.Font(None, 80)
+
+                # 赤色のGame Over文字を生成する
+                txt = fonto.render("Game Over", True, (255, 0, 0))
+
+                # ゲーム画面の中央付近に文字を描画する
+                screen.blit(txt, [WIDTH//2-150, HEIGHT//2])
+
+                # ゲーム画面を更新する
                 pg.display.update()
 
-                # 1秒間待機して終了する
+                # ゲームオーバー画面を1秒間表示する
                 time.sleep(1)
+
+                # ゲームを終了する
                 return
 
         # キーボードの押下状態を取得する
