@@ -7,8 +7,13 @@ import pygame as pg
 
 WIDTH = 1100  # ゲームウィンドウの幅
 HEIGHT = 650  # ゲームウィンドウの高さ
-os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
+# ゲーム画面に生成する爆弾の個数
+# この値を変更することで爆弾の個数を調整できる
+NUM_OF_BOMBS = 5
+
+# 作業ディレクトリを設定する
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
 def check_bound(obj_rct: pg.Rect) -> tuple[bool, bool]:
     """
@@ -161,8 +166,10 @@ def main():
     # こうかとんを生成する
     bird = Bird((300, 200))
 
-    # 赤い爆弾を生成する
-    bomb = Bomb((255, 0, 0), 10)
+    # 複数の爆弾を格納するリストを生成する
+    # NUM_OF_BOMBSで指定した個数だけ爆弾を生成する
+    # 爆弾の色は赤色、半径は10に設定する
+    bombs = [Bomb((255, 0, 0), 10) for _ in range(NUM_OF_BOMBS)]
 
     # ビームの初期状態を設定する
     beam = None
@@ -187,36 +194,54 @@ def main():
         screen.blit(bg_img, [0, 0])
 
         # ビームと爆弾の衝突判定
-        #爆弾が存在しているか確認する
-        if bomb is not None:
-            # ビームが存在しているか確認する
-            if beam is not None:
-                # ビームと爆弾の衝突を判定する
-                if beam.rct.colliderect(bomb.rct):
-                    # ビームと爆弾を消滅させる
-                    # 衝突したビームを消滅させる
-                    beam = None
-                    # 衝突した爆弾を消滅させる
-                    bomb = None
-                    #こうかとんを喜んでいる画像に切り替える
-                    bird.change_img(6, screen)
-                    #ゲーム画面を更新する
-                    pg.display.update()
-                    #喜ぶエフェクトを0.5秒間表示する
-                    time.sleep(0.5)
+                # リスト内の爆弾を1個ずつ確認する
+        for i, bomb in enumerate(bombs):
+
+            # 爆弾が存在しているか確認する
+            if bomb is not None:
+
+                # ビームが存在しているか確認する
+                if beam is not None:
+
+                    # ビームと爆弾の衝突を判定する
+                    if beam.rct.colliderect(bomb.rct):
+
+                        # 衝突したビームを消滅させる
+                        beam = None
+
+                        # 衝突した爆弾だけを消滅させる
+                        bombs[i] = None
+
+                        # こうかとんが喜ぶ画像に切り替える
+                        bird.change_img(6, screen)
+
+                        # ゲーム画面を更新する
+                        pg.display.update()
+
+                        # 喜ぶ画像を0.5秒間表示する
+                        time.sleep(0.5)
 
         # こうかとんと爆弾の衝突判定
-        if bomb is not None:
-            if bird.rct.colliderect(bomb.rct):
-                # ゲームオーバー画像に切り替える
-                bird.change_img(8, screen)
+                # リスト内の爆弾を1個ずつ取り出す
+        for bomb in bombs:
 
-                # 画面を更新する
-                pg.display.update()
+            # 爆弾が消滅していないか確認する
+            if bomb is not None:
 
-                # 1秒間待機して終了する
-                time.sleep(1)
-                return
+                # こうかとんと爆弾の衝突を判定する
+                if bird.rct.colliderect(bomb.rct):
+
+                    # ゲームオーバー画像に切り替える
+                    bird.change_img(8, screen)
+
+                    # ゲーム画面を更新する
+                    pg.display.update()
+
+                    # 1秒間待機する
+                    time.sleep(1)
+
+                    # ゲームを終了する
+                    return
 
         # キーボードの押下状態を取得する
         key_lst = pg.key.get_pressed()
@@ -228,8 +253,14 @@ def main():
         if beam is not None:
             beam.update(screen)
 
-        # 爆弾が存在する場合は位置を更新する
-        if bomb is not None:
+        # 消滅した爆弾（None）をリストから取り除く
+        # 存在している爆弾だけでリストを作り直す
+        bombs = [bomb for bomb in bombs if bomb is not None]
+
+        # リスト内の爆弾を1個ずつ取り出す
+        for bomb in bombs:
+            # 爆弾の位置を更新する
+            # 移動後の爆弾を画面に描画する
             bomb.update(screen)
 
         # ゲーム画面を更新する
