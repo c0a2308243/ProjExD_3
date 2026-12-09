@@ -2,6 +2,7 @@ import os
 import random
 import sys
 import time
+import math # ビームの回転角度を計算するために使用する
 import pygame as pg
 
 
@@ -57,9 +58,18 @@ class Bird:
         こうかとん画像Surfaceを生成する
         引数 xy：こうかとん画像の初期位置座標タプル
         """
+        # こうかとんの初期画像を右向きに設定する
         self.img = __class__.imgs[(+5, 0)]
+
+        # こうかとん画像のRectを取得する
         self.rct: pg.Rect = self.img.get_rect()
+
+        # こうかとんの初期位置を設定する
         self.rct.center = xy
+
+        # こうかとんが向いている方向を記録する
+        # 初期状態では右向きに設定する
+        self.dire = (+5, 0)
 
     def change_img(self, num: int, screen: pg.Surface):
         """
@@ -84,8 +94,16 @@ class Bird:
         self.rct.move_ip(sum_mv)
         if check_bound(self.rct) != (True, True):
             self.rct.move_ip(-sum_mv[0], -sum_mv[1])
+                # こうかとんが移動しているか確認する
         if not (sum_mv[0] == 0 and sum_mv[1] == 0):
+
+            # 移動方向に合わせてこうかとんの画像を変更する
             self.img = __class__.imgs[tuple(sum_mv)]
+
+            # 現在向いている方向をタプルとして記録する
+            self.dire = tuple(sum_mv)
+
+        # こうかとんをゲーム画面に描画する
         screen.blit(self.img, self.rct)
 
 
@@ -98,18 +116,32 @@ class Beam:
         # ビームの画像を読み込む
         self.img = pg.image.load("fig/beam.png")
 
-        # ビーム画像のRectを取得する
+        # こうかとんの向きを取得する
+        # 向いている方向をビームの移動速度に設定する
+        self.vx, self.vy = bird.dire
+
+        # 移動方向からビームの回転角度を求める
+        # 画面のY座標は下方向が正なので符号を反転する
+        theta = math.atan2(-self.vy, self.vx)
+
+        # ラジアンから度数に変換する
+        angle = math.degrees(theta)
+
+        # こうかとんの向きに合わせてビーム画像を回転する
+        self.img = pg.transform.rotozoom(self.img, angle, 1.0)
+
+        # 回転後のビーム画像のRectを取得する
         self.rct = self.img.get_rect()
 
-        # ビームの中心の高さをこうかとんに合わせる
-        self.rct.centery = bird.rct.centery
+        # こうかとんの向きに応じてビームの発射位置を設定する
 
-        # こうかとんの右側にビームを配置する
-        self.rct.left = bird.rct.right
+        # こうかとんの横幅と横方向の速度から横座標を求める
+        self.rct.centerx = bird.rct.centerx + \
+            bird.rct.width * self.vx // 5
 
-        # ビームの移動速度を設定する
-        # 横方向に5、縦方向に0移動する
-        self.vx, self.vy = +5, 0
+        # こうかとんの高さと縦方向の速度から縦座標を求める
+        self.rct.centery = bird.rct.centery + \
+            bird.rct.height * self.vy // 5
 
     def update(self, screen: pg.Surface):
         # ビームが画面内にあるか確認する
