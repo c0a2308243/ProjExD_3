@@ -152,6 +152,40 @@ class Bomb:
         self.rct.move_ip(self.vx, self.vy)
         screen.blit(self.img, self.rct)
 
+class Score:
+    """
+    撃ち落とした爆弾の数を表示するクラス
+    """
+    def __init__(self):
+        # フォントと文字サイズを設定する
+        self.fonto = pg.font.Font(None, 50)
+
+        # スコアの文字色を青色に設定する
+        self.color = (0, 0, 255)
+
+        # スコアの初期値を0に設定する
+        self.score = 0
+
+        # スコアを表示する文字列Surfaceを生成する
+        self.img = self.fonto.render(
+            f"Score: {self.score}", 0, self.color
+        )
+
+        # 文字列のRectを取得する
+        self.rct = self.img.get_rect()
+
+        # スコアの表示位置を画面左下に設定する
+        self.rct.center = (100, HEIGHT-50)
+
+    def update(self, screen: pg.Surface):
+        # 現在のスコアに合わせて文字列を更新する
+        self.img = self.fonto.render(
+            f"Score: {self.score}", 0, self.color
+        )
+
+        # 更新したスコアを画面に描画する
+        screen.blit(self.img, self.rct)
+
 
 def main():
     # ゲームウィンドウのタイトルを設定する
@@ -173,6 +207,10 @@ def main():
 
     # ビームの初期状態を設定する
     beam = None
+
+    # Scoreクラスのインスタンスを生成する
+    # ゲーム開始時のスコアは0点とする
+    score = Score()
 
     # ゲームの進行速度を管理する
     clock = pg.time.Clock()
@@ -207,10 +245,14 @@ def main():
                     if beam.rct.colliderect(bomb.rct):
 
                         # 衝突したビームを消滅させる
-                        beam = None
+                        beam = None                
 
                         # 衝突した爆弾だけを消滅させる
                         bombs[i] = None
+
+                        # 爆弾を撃ち落としたためスコアを1点加算する
+                        score.score += 1
+
 
                         # こうかとんが喜ぶ画像に切り替える
                         bird.change_img(6, screen)
@@ -270,6 +312,10 @@ def main():
             # 爆弾の位置を更新する
             # 移動後の爆弾を画面に描画する
             bomb.update(screen)
+
+        # 現在のスコアを更新する
+        # 画面左下にスコアを描画する
+        score.update(screen)
 
         # ゲーム画面を更新する
         pg.display.update()
