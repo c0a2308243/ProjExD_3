@@ -186,6 +186,40 @@ class Score:
         # 更新したスコアを画面に描画する
         screen.blit(self.img, self.rct)
 
+class Explosion:
+    """
+    爆弾を撃ち落としたときの爆発エフェクトに関するクラス
+    """
+    def __init__(self, bomb: "Bomb", life: int):
+        # 爆発画像を読み込む
+        img = pg.image.load("fig/explosion.gif")
+
+        # 元の画像と上下左右を反転した画像をリストに格納する
+        self.imgs = [img, pg.transform.flip(img, True, True)]
+
+        # 爆発画像のRectを取得する
+        self.rct = img.get_rect()
+
+        # 爆発画像の中心を爆弾の中心位置に合わせる
+        self.rct.center = bomb.rct.center
+
+        # 爆発エフェクトの表示時間を設定する
+        self.life = life
+
+    def update(self, screen: pg.Surface):
+        # 爆発エフェクトの残り時間を1減らす
+        self.life -= 1
+
+        # 残り時間がある場合のみ爆発画像を表示する
+        if self.life > 0:
+
+            # 5フレームごとに画像を切り替える
+            # 画像を交互に表示して爆発を演出する
+            self.img = self.imgs[self.life // 5 % 2]
+
+            # 爆発画像をゲーム画面に描画する
+            screen.blit(self.img, self.rct)
+
 
 def main():
     # ゲームウィンドウのタイトルを設定する
@@ -208,6 +242,10 @@ def main():
     # 複数のビームを格納するためのリストを作成する
     # ゲーム開始時にはビームが存在しないため空のリストにする
     beams = []
+
+    # 複数の爆発エフェクトを格納するリストを作成する
+    # ゲーム開始時には爆発が発生していないため空にする
+    explosions = []
 
     # Scoreクラスのインスタンスを生成する
     # ゲーム開始時のスコアは0点とする
@@ -250,6 +288,11 @@ def main():
 
                         # 衝突したビームを消滅させる
                         beams[j] = None
+
+                        # 爆弾の位置に爆発エフェクトを生成する
+                        # 生成したExplosionインスタンスをリストに追加する
+                        # 爆発の表示時間は50フレームに設定する
+                        explosions.append(Explosion(bomb, 50))
 
                         # 衝突した爆弾を消滅させる
                         bombs[i] = None
@@ -323,11 +366,21 @@ def main():
         # 存在している爆弾だけでリストを作り直す
         bombs = [bomb for bomb in bombs if bomb is not None]
 
-        # リスト内の爆弾を1個ずつ取り出す
+                # リスト内の爆弾を1個ずつ取り出す
         for bomb in bombs:
             # 爆弾の位置を更新する
             # 移動後の爆弾を画面に描画する
             bomb.update(screen)
+
+        # 表示時間が終了した爆発をリストから取り除く
+        # 残り時間が0より大きい爆発だけを残す
+        explosions = [exp for exp in explosions if exp.life > 0]
+
+        # リスト内の爆発エフェクトを1個ずつ取り出す
+        for exp in explosions:
+            # 爆発の残り時間を更新する
+            # 爆発画像を切り替えて画面に描画する
+            exp.update(screen)
 
         # 現在のスコアを更新する
         # 画面左下にスコアを描画する
