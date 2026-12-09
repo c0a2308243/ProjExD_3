@@ -205,8 +205,9 @@ def main():
     # 爆弾の色は赤色、半径は10に設定する
     bombs = [Bomb((255, 0, 0), 10) for _ in range(NUM_OF_BOMBS)]
 
-    # ビームの初期状態を設定する
-    beam = None
+    # 複数のビームを格納するためのリストを作成する
+    # ゲーム開始時にはビームが存在しないため空のリストにする
+    beams = []
 
     # Scoreクラスのインスタンスを生成する
     # ゲーム開始時のスコアは0点とする
@@ -224,35 +225,37 @@ def main():
             if event.type == pg.QUIT:
                 return
 
-            # スペースキーでビームを発射する
+            # スペースキーが押されたか判定する
             if event.type == pg.KEYDOWN and event.key == pg.K_SPACE:
-                beam = Beam(bird)
+
+                # 新しいビームのインスタンスを生成する
+                # 生成したビームをリストの末尾に追加する
+                beams.append(Beam(bird))
 
         # 背景画像を描画する
         screen.blit(bg_img, [0, 0])
 
         # ビームと爆弾の衝突判定
-                # リスト内の爆弾を1個ずつ確認する
+        # リスト内の爆弾を1個ずつ取り出す
         for i, bomb in enumerate(bombs):
 
             # 爆弾が存在しているか確認する
             if bomb is not None:
 
-                # ビームが存在しているか確認する
-                if beam is not None:
+                # リスト内のビームを1個ずつ取り出す
+                for j, beam in enumerate(beams):
 
-                    # ビームと爆弾の衝突を判定する
-                    if beam.rct.colliderect(bomb.rct):
+                    # ビームの存在確認と爆弾との衝突判定を行う
+                    if beam is not None and beam.rct.colliderect(bomb.rct):
 
                         # 衝突したビームを消滅させる
-                        beam = None                
+                        beams[j] = None
 
-                        # 衝突した爆弾だけを消滅させる
+                        # 衝突した爆弾を消滅させる
                         bombs[i] = None
 
-                        # 爆弾を撃ち落としたためスコアを1点加算する
+                        # スコアを1点加算する
                         score.score += 1
-
 
                         # こうかとんが喜ぶ画像に切り替える
                         bird.change_img(6, screen)
@@ -262,6 +265,9 @@ def main():
 
                         # 喜ぶ画像を0.5秒間表示する
                         time.sleep(0.5)
+
+                        # 同じ爆弾に対する衝突判定を終了する
+                        break
 
         # リスト内の爆弾を1個ずつ取り出す
         for bomb in bombs:
@@ -299,8 +305,18 @@ def main():
         # こうかとんの位置を更新する
         bird.update(key_lst, screen)
 
-        # ビームが存在する場合は位置を更新する
-        if beam is not None:
+        # 消滅したビームをリストから取り除く
+        beams = [beam for beam in beams if beam is not None]
+
+        # 画面外に出たビームをリストから取り除く
+        # 不要なビームがリストに残ることを防ぐ
+        beams = [beam for beam in beams
+                 if check_bound(beam.rct) == (True, True)]
+
+        # リスト内のビームを1個ずつ取り出す
+        for beam in beams:
+            # ビームの位置を更新する
+            # 移動後のビームを画面に描画する
             beam.update(screen)
 
         # 消滅した爆弾（None）をリストから取り除く
